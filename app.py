@@ -1,3 +1,19 @@
+import pkgutil
+import importlib.util
+
+if not hasattr(pkgutil, "find_loader"):
+    def _find_loader(name):
+        try:
+            spec = importlib.util.find_spec(name)
+        except (ImportError, ValueError):
+            return None
+        return spec.loader if spec is not None else None
+    pkgutil.find_loader = _find_loader
+
+import dash
+from dash import dcc
+from dash import html
+
 import dash
 from dash import dcc
 from dash import html
@@ -11,6 +27,7 @@ import datetime as dt
 
 app = dash.Dash(
     __name__,
+    assets_folder='assets',  # <--- Agrega esta línea exacta aquí
     meta_tags=[{"name": "viewport", "content": "width=device-width, initial-scale=1"}],
 )
 app.title = "Dashboard energia"
@@ -21,8 +38,17 @@ app.config.suppress_callback_exceptions = True
 
 # Load data from csv
 def load_data():
-    # To do: Completar la función 
+    # 1. Cargar el archivo .csv como un DataFrame
+    df = pd.read_csv("datos_energia.csv")
     
+    # 2. Convertir la columna de fecha a tipo datetime
+    df['time'] = pd.to_datetime(df['time'])
+    
+    # 3. Configurar la columna de fecha como el índice del DataFrame
+    df.set_index('time', inplace=True)
+    
+    # 4. Retornar el dataframe procesado
+    return df
 
 # Cargar datos
 data = load_data()
